@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>After Dark Media — Virtual HQ</title>
+<style>
+:root{color-scheme:dark;--bg:#070b18;--card:rgba(30,40,80,.45);--bd:rgba(120,140,255,.25);--tx:#e8ecff;--mu:#8e98c7;--ac:#6d7bff;--ac2:#b06dff;--ok:#3ddc97;--warn:#ffb347;--err:#ff5d7a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Roboto,sans-serif}
+body{background:radial-gradient(circle at 20% -10%,#1b2160 0,transparent 45%),radial-gradient(circle at 100% 10%,#3a1a66 0,transparent 40%),var(--bg);min-height:100vh;padding-bottom:78px}
+main{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:19px;margin:0}h2{font-size:16px;margin:18px 0 8px}h3{font-size:15px;margin:0}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px}.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-weight:800}
+.badge{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu);white-space:nowrap}
+.warn{border-color:var(--warn);color:var(--warn)}.ok{border-color:var(--ok);color:var(--ok)}.bad{border-color:var(--err);color:var(--err)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;backdrop-filter:blur(10px);margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid .card{margin:0}
+.stat b{display:block;font-size:24px}.stat span{color:var(--mu);font-size:12px}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}.mu{color:var(--mu);font-size:13px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:none;box-shadow:0 0 14px var(--c,#6d7bff)}
+button,select,input,textarea{font:inherit;color:var(--tx);background:rgba(10,16,40,.8);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;min-height:44px}
+button{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;font-weight:600}button.s{background:rgba(10,16,40,.8);border:1px solid var(--bd)}button.d{background:var(--err)}button.g{background:#1f9d6e}
+input,textarea,select{width:100%;margin:4px 0}textarea{min-height:70px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tag{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(109,123,255,.18)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(7,11,24,.94);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(12px);z-index:5}
+nav a{flex:1;text-align:center;font-size:11px;color:var(--mu);text-decoration:none;padding:4px 0}nav a b{display:block;font-size:19px}nav a.on{color:var(--tx)}
+.msg{padding:8px 10px;border-radius:12px;margin:6px 0;max-width:90%}.me{background:rgba(109,123,255,.3);margin-left:auto}.sys{background:rgba(255,179,71,.12);border:1px solid rgba(255,179,71,.4);font-size:13px}
+.pipe{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.pipe div{flex:none;text-align:center;padding:8px 10px;border-radius:12px;border:1px solid var(--bd);font-size:11px}.pipe b{display:block;font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.acts button{min-height:38px;padding:6px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const EMP=[
+["ATLAS","AI Manager / COO","🧭","#6d7bff","Tegas, terstruktur, tenang","Executive Management Room","Manajemen tugas, koordinasi, delegasi, kontrol kualitas, laporan harian, jadwal produksi"],
+["ORION","AI Researcher","🔭","#35c6ff","Teliti, skeptis, haus fakta","Research Lab","Riset internet, verifikasi fakta, evaluasi sumber, deteksi misinformasi, tren"],
+["NOVA","AI Scriptwriter","✍️","#b06dff","Imajinatif, dramatis","Scriptwriting Room","Storytelling, hook viral, naskah video pendek, copywriting, pembuka dan penutup kuat"],
+["VERA","Creative Director","🎨","#ff6db5","Visioner, detail visual","Creative Studio","Konsep visual, desain karakter, storyboard, prompt gambar AI, branding, thumbnail"],
+["ECHO","Voice Producer","🎙️","#3ddc97","Hangat, ekspresif","Audio Studio","Persiapan voice-over, arahan emosi, pacing, efek suara, kontrol kualitas audio"],
+["CIPHER","Video Producer","🎬","#ffb347","Cepat, teknis","Video Production Room","Rencana produksi, susunan scene, instruksi edit, subtitle, alur kerja CapCut"],
+["LYRA","Marketing Specialist","📣","#ff7a59","Energik, paham tren","Marketing Office","SEO YouTube/TikTok, judul, deskripsi, hashtag, distribusi, strategi pertumbuhan"],
+["AXIS","Data Analyst","📊","#9aa8ff","Analitis, objektif","Analytics Center","Analisis views, CTR, retensi, engagement, laporan performa, rekomendasi"]
+].map((e,i)=>({id:i,name:e[0],role:e[1],ico:e[2],c:e[3],pers:e[4],room:e[5],skills:e[6].split(", ")}));
+const ROOMS=[["CEO Office","👑","Perintah CEO, ringkasan, persetujuan",null],["Executive Management Room","🧭","Delegasi, prioritas, QC",0],["Research Lab","🔭","Daftar sumber, verifikasi fakta",1],["Creative Studio","🎨","Prompt gambar, storyboard",3],["Scriptwriting Room","✍️","Hook, naskah, narasi",2],["Audio Studio","🎙️","Naskah suara, pacing, SFX",4],["Video Production Room","🎬","Rencana scene, subtitle, CapCut",5],["Marketing Office","📣","Judul, deskripsi, hashtag",6],["Analytics Center","📊","Views, CTR, retensi",7],["Automation Control Room","⚙️","Status otomasi, log",null]];
+const ST=["PENDING","IN_PROGRESS","UNDER_REVIEW","COMPLETED","FAILED"];
+const PIPE=["IDEA","RESEARCH","SCRIPT","STORYBOARD","VOICE","VIDEO","SEO","REVIEW","PUBLISHED","ANALYSIS"];
+const NAV=[["dashboard","🏠","Dashboard"],["office","🏢","Kantor"],["employees","👥","Tim"],["tasks","✅","Tugas"],["command","💬","Command"],["automation","⚙️","Otomasi"],["settings","🔑","Setelan"]];
+let S={tasks:[],logs:[],chats:{},status:{},auto:"waiting"};
+try{const r=localStorage.getItem("adm");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("adm",JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const log=t=>{S.logs.unshift({t,at:new Date().toLocaleString("id-ID")});S.logs=S.logs.slice(0,40);save()};
+const stOf=e=>S.status[e.id]||(S.tasks.some(t=>t.who===e.id&&t.st==="IN_PROGRESS")?"BUSY":"IDLE");
+const cnt=s=>S.tasks.filter(t=>t.st===s).length;
+var demo='<span class="badge warn">DEMO · data lokal di browser ini</span>';
+let view="dashboard",sel=null,room=null;
+
+function empCard(e){return `<div class="card row" data-a="emp" data-id="${e.id}" style="cursor:pointer"><div class="av" style="--c:${e.c};background:${e.c}33">${e.ico}</div><div class="grow"><h3>${e.name}</h3><div class="mu">${e.role}</div></div><span class="badge ${stOf(e)==="IDLE"?"":"ok"}">${stOf(e)}</span></div>`}
+function dashboard(){
+ const idle=EMP.filter(e=>stOf(e)==="IDLE").length,busy=EMP.filter(e=>stOf(e)==="BUSY").length,off=EMP.filter(e=>stOf(e)==="OFFLINE").length;
+ return `<div class="top"><div class="logo">AD</div><div class="grow"><h1>AFTER DARK MEDIA</h1><div class="mu">Virtual AI Corporate HQ · CEO: Anda</div></div></div>${demo}
+ <h2>Ringkasan</h2><div class="grid">
+ <div class="card stat"><b>${EMP.length}</b><span>Karyawan AI</span></div><div class="card stat"><b>${busy}</b><span>Sibuk</span></div>
+ <div class="card stat"><b>${idle}</b><span>Idle</span></div><div class="card stat"><b>${off}</b><span>Offline</span></div>
+ <div class="card stat"><b>${cnt("COMPLETED")}</b><span>Tugas selesai</span></div><div class="card stat"><b>${cnt("PENDING")}</b><span>Pending</span></div>
+ <div class="card stat"><b>${cnt("UNDER_REVIEW")}</b><span>Menunggu review</span></div><div class="card stat"><b>${cnt("FAILED")}</b><span>Gagal</span></div></div>
+ <h2>Pipeline konten</h2><div class="pipe">${PIPE.map(p=>`<div><b>${S.tasks.filter(t=>t.stage===p).length}</b>${p}</div>`).join("")}</div>
+ <h2>Otomasi</h2><div class="card">${autoBadge()} <span class="mu">Backend & scheduler belum terhubung.</span></div>
+ <h2>Laporan harian (dihitung dari data lokal)</h2><div class="card mu">Total tugas: ${S.tasks.length} · Selesai: ${cnt("COMPLETED")} · Pending: ${cnt("PENDING")} · Gagal: ${cnt("FAILED")}<br>Produksi konten nyata: 0 (belum ada API AI terhubung)</div>
+ <h2>Aktivitas terbaru</h2>${S.logs.slice(0,6).map(l=>`<div class="card mu">${esc(l.t)}<br><small>${l.at}</small></div>`).join("")||'<div class="card mu">Belum ada aktivitas.</div>'}`}
+function autoBadge(){const m={waiting:["warn","MENUNGGU KONEKSI API"],paused:["","PAUSED"]};const x=m[S.auto]||m.waiting;return `<span class="badge ${x[0]}">${x[1]}</span>`}
+function office(){
+ if(room!==null){const r=ROOMS[room],e=r[3]!==null?EMP[r[3]]:null;
+  return `<button class="s" data-a="back">← Kantor</button><div class="card" style="margin-top:10px"><h1>${r[1]} ${r[0]}</h1><p class="mu">Alat: ${r[2]}</p>
+  ${e?`<div class="row">${"" }<div class="av" style="--c:${e.c};background:${e.c}33">${e.ico}</div><div class="grow"><h3>${e.name}</h3><div class="mu">${e.role}</div></div></div><div class="acts"><button data-a="emp" data-id="${e.id}">Buka workspace</button><button class="s" data-a="newtask" data-id="${e.id}">Beri tugas</button></div>`:`<div class="acts"><button data-a="go" data-v="${r[0]==="CEO Office"?"command":"automation"}">Buka</button></div>`}
+  <p class="mu">Alat ruangan ini saat ini berupa pengelolaan tugas & catatan. Pembuatan konten oleh AI memerlukan koneksi API.</p></div>`}
+ return `<h1>Kantor Virtual</h1><p class="mu">Ketuk ruangan untuk masuk.</p>${ROOMS.map((r,i)=>`<div class="card row" data-a="room" data-i="${i}" style="cursor:pointer"><div style="font-size:26px">${r[1]}</div><div class="grow"><h3>${r[0]}</h3><div class="mu">${r[2]}</div></div></div>`).join("")}`}
+function employees(){
+ if(sel!==null){const e=EMP[sel],my=S.tasks.filter(t=>t.who===e.id),done=my.filter(t=>t.st==="COMPLETED").length,ch=S.chats[e.id]||[];
+  return `<button class="s" data-a="backE">← Tim</button><div class="card row" style="margin-top:10px"><div class="av" style="--c:${e.c};background:${e.c}33">${e.ico}</div><div class="grow"><h1>${e.name}</h1><div class="mu">${e.role} · ${e.room}</div></div></div>
+  <div class="card"><div class="mu">Kepribadian: ${e.pers}</div><div class="tags">${e.skills.map(s=>`<span class="tag">${s}</span>`).join("")}</div>
+  <div class="mu">Skor performa: ${my.length?Math.round(done/my.length*100)+"% tugas selesai":"belum ada data"}</div>
+  <label class="mu">Status kerja</label><select data-a="setst" data-id="${e.id}">${["IDLE","BUSY","OFFLINE"].map(s=>`<option ${stOf(e)===s?"selected":""}>${s}</option>`).join("")}</select></div>
+  <h2>Tugas (${my.length})</h2>${my.map(taskCard).join("")||'<div class="card mu">Belum ada tugas.</div>'}<button data-a="newtask" data-id="${e.id}">+ Tugas untuk ${e.name}</button>
+  <h2>Chat dengan ${e.name}</h2><div class="card">${ch.map(m=>`<div class="msg ${m.me?"me":"sys"}">${esc(m.t)}</div>`).join("")||'<div class="mu">Belum ada pesan.</div>'}
+  <input id="chat" placeholder="Instruksi untuk ${e.name}…"><button data-a="send" data-id="${e.id}">Kirim</button></div>`}
+ return `<h1>Tim AI (8)</h1><p class="mu">Ketuk karyawan untuk profil & workspace.</p>${EMP.map(empCard).join("")}`}
+function taskCard(t){const e=EMP[t.who],cls={COMPLETED:"ok",FAILED:"bad",UNDER_REVIEW:"warn"}[t.st]||"";
+ return `<div class="card"><div class="row"><div class="grow"><h3>${esc(t.title)}</h3><div class="mu">${e.ico} ${e.name} · ${t.pri} · ${t.stage}${t.due?" · due "+t.due:""}</div></div><span class="badge ${cls}">${t.st}</span></div>
+ <div class="acts">${t.st==="PENDING"?`<button class="s" data-a="ts" data-id="${t.id}" data-s="IN_PROGRESS">Mulai</button>`:""}${t.st==="IN_PROGRESS"?`<button class="s" data-a="ts" data-id="${t.id}" data-s="UNDER_REVIEW">Kirim ke review</button>`:""}${t.st==="UNDER_REVIEW"?`<button class="g" data-a="ts" data-id="${t.id}" data-s="COMPLETED">Setujui</button><button class="s" data-a="ts" data-id="${t.id}" data-s="IN_PROGRESS">Minta revisi</button><button class="d" data-a="ts" data-id="${t.id}" data-s="FAILED">Tolak</button>`:""}${t.st==="FAILED"?`<button class="s" data-a="ts" data-id="${t.id}" data-s="PENDING">Ulangi</button>`:""}<button class="s" data-a="del" data-id="${t.id}">Hapus</button></div></div>`}
+let prefWho=0;
+function tasks(){
+ return `<h1>Manajemen Tugas</h1><div class="card"><input id="tt" placeholder="Judul tugas"><select id="tw">${EMP.map(e=>`<option value="${e.id}" ${e.id===prefWho?"selected":""}>${e.name}</option>`).join("")}</select>
+ <select id="tp"><option>NORMAL</option><option>TINGGI</option><option>RENDAH</option></select><select id="tg">${PIPE.map(p=>`<option>${p}</option>`).join("")}</select><input id="td" type="date"><button data-a="add">Tambah tugas</button></div>
+ ${S.tasks.map(taskCard).join("")||'<div class="card mu">Belum ada tugas. Buat yang pertama.</div>'}`}
+function command(){
+ return `<h1>CEO Command Center</h1><p class="mu">Contoh: “Orion, riset 5 fakta luar angkasa”, “laporan hari ini”, “siapa yang idle”.</p>
+ <div class="card"><textarea id="cmd" placeholder="Ketik perintah…"></textarea><button data-a="run">Jalankan</button></div><div id="cres">${S.last||""}</div>`}
+function runCmd(t){
+ const l=t.toLowerCase();let h="";
+ if(/laporan|report/.test(l)){h=`<b>Laporan hari ini (data lokal)</b><br>Selesai ${cnt("COMPLETED")} · Pending ${cnt("PENDING")} · Review ${cnt("UNDER_REVIEW")} · Gagal ${cnt("FAILED")}`}
+ else if(/idle/.test(l)){h="Karyawan idle: "+(EMP.filter(e=>stOf(e)==="IDLE").map(e=>e.name).join(", ")||"tidak ada")}
+ else if(/pause|jeda|hentikan/.test(l)){S.auto="paused";h="Otomasi ditandai PAUSED (tidak ada scheduler yang berjalan).";log("CEO: pause otomasi")}
+ else{const m=EMP.find(e=>l.includes(e.name.toLowerCase()))||EMP[0];S.tasks.unshift({id:Date.now(),title:t.slice(0,90),who:m.id,pri:"NORMAL",stage:"IDEA",st:"PENDING",due:""});log(`Perintah CEO → ${m.name}: ${t}`);
+  h=`Dikenali untuk <b>${m.name}</b>. Tugas dibuat dengan status PENDING.<br><span class="badge warn">Belum dieksekusi AI — menunggu koneksi API</span>`}
+ S.last=`<div class="card">${h}</div>`;save()}
+function automation(){
+ return `<h1>Automation Center</h1><div class="card">${autoBadge()}<p class="mu">Otomasi latar belakang hanya bisa aktif bila ada backend dan scheduler sungguhan (mis. Supabase + cron). Saat ini tidak ada yang berjalan.</p>
+ <div class="acts"><button class="s" data-a="auto" data-v="paused">Pause</button><button class="s" data-a="auto" data-v="waiting">Reset status</button></div></div>
+ <h2>Log produksi</h2>${S.logs.map(l=>`<div class="card mu">${esc(l.t)}<br><small>${l.at}</small></div>`).join("")||'<div class="card mu">Kosong.</div>'}`}
+function settings(){
+ const rows=[["Gemini API","Tersedia free tier (ada batas kuota)"],["Claude API","Berbayar per token"],["OpenAI API","Berbayar per token"],["Image generation","Perlu layanan eksternal"],["Text-to-speech","Perlu layanan eksternal"],["YouTube Data API","Kuota harian terbatas"]];
+ return `<h1>Setelan API</h1><div class="card warn">Kunci API <b>tidak boleh</b> disimpan di frontend. Halaman ini hanya daftar status; penyimpanan kunci aman butuh backend (mis. Supabase Edge Functions).</div>
+ ${rows.map(r=>`<div class="card row"><div class="grow"><h3>${r[0]}</h3><div class="mu">${r[1]}</div></div><span class="badge warn">Belum terhubung</span></div>`).join("")}
+ <h2>Data</h2><div class="card"><button class="d" data-a="reset">Reset semua data demo</button></div>`}
+const V={dashboard,office,employees,tasks,command,automation,settings};
+function draw(){
+ document.getElementById("app").innerHTML=V[view]();
+ document.getElementById("nav").innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===view?"on":""}"><b>${n[1]}</b>${n[2]}</a>`).join("");
+ window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);view=V[h]?h:"dashboard";draw()}
+addEventListener("hashchange",()=>{sel=null;room=null;route()});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.tagName==="SELECT")return;const a=b.dataset.a,id=+b.dataset.id,g=i=>document.getElementById(i);
+ if(a==="emp"){view="employees";sel=id;location.hash="employees";sel=id;draw()}
+ else if(a==="backE"){sel=null;draw()}else if(a==="room"){room=+b.dataset.i;draw()}else if(a==="back"){room=null;draw()}
+ else if(a==="go"){location.hash=b.dataset.v}
+ else if(a==="newtask"){prefWho=id;sel=null;location.hash="tasks";prefWho=id;draw()}
+ else if(a==="add"){const t=g("tt").value.trim();if(!t)return;S.tasks.unshift({id:Date.now(),title:t,who:+g("tw").value,pri:g("tp").value,stage:g("tg").value,st:"PENDING",due:g("td").value});log("Tugas dibuat: "+t);save();draw()}
+ else if(a==="ts"){const t=S.tasks.find(x=>x.id===id);t.st=b.dataset.s;log(`${t.title} → ${t.st}`);save();draw()}
+ else if(a==="del"){S.tasks=S.tasks.filter(x=>x.id!==id);save();draw()}
+ else if(a==="send"){const v=g("chat").value.trim();if(!v)return;const c=S.chats[id]=S.chats[id]||[];c.push({me:1,t:v},{t:"Pesan disimpan sebagai instruksi. API AI belum terhubung, jadi "+EMP[id].name+" belum bisa membalas atau mengeksekusi."});save();draw()}
+ else if(a==="run"){const v=g("cmd").value.trim();if(v){runCmd(v);draw()}}
+ else if(a==="auto"){S.auto=b.dataset.v;save();draw()}
+ else if(a==="reset"){if(confirm("Hapus semua data demo?")){S={tasks:[],logs:[],chats:{},status:{},auto:"waiting"};save();draw()}}});
+document.addEventListener("change",ev=>{const s=ev.target;if(s.dataset.a==="setst"){S.status[s.dataset.id]=s.value;log(EMP[+s.dataset.id].name+" → "+s.value);save();draw()}});
+/* ===== PHASE 2: LIVE MODE (Supabase + Edge Function). Tanpa kunci rahasia di frontend. ===== */
+let LV={url:"",key:"",email:"",tok:"",ok:false,rows:[],msg:"",busy:false};
+try{Object.assign(LV,JSON.parse(localStorage.getItem("adl")||"{}"),{tok:"",ok:false})}catch(e){}
+const lsave=()=>{try{localStorage.setItem("adl",JSON.stringify({url:LV.url,key:LV.key,email:LV.email}))}catch(e){}};
+const H=()=>({"content-type":"application/json",apikey:LV.key,authorization:"Bearer "+LV.tok});
+async function lcall(action,b={}){await srefresh();const r=await fetch(LV.url+"/functions/v1/clever-worker",{method:"POST",headers:H(),body:JSON.stringify({action,...b})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"HTTP "+r.status);return d}
+async function lload(){await srefresh();const r=await fetch(LV.url+"/rest/v1/tasks?select=*&order=created_at.desc&limit=30",{headers:H()});if(!r.ok)throw new Error("Gagal membaca tugas dari database (HTTP "+r.status+")");LV.rows=await r.json()}
+let pollT=null;
+function poll(){clearInterval(pollT);pollT=setInterval(async()=>{try{const b=JSON.stringify(LV.rows.map(t=>t.id+t.status));await lload();if(JSON.stringify(LV.rows.map(t=>t.id+t.status))!==b&&view==="command")draw();if(!LV.rows.some(t=>["PENDING","IN_PROGRESS"].includes(t.status)))clearInterval(pollT)}catch(e){}},4000)}
+const modeBadge=()=>LV.ok?'<span class="badge ok">LIVE · terhubung ke Supabase</span>':'<span class="badge warn">DEMO · belum LIVE</span>';
+const oldSet=V.settings,oldCmd=V.command;
+V.settings=()=>`<h1>Koneksi LIVE</h1>${modeBadge()}<div class="card"><p class="mu">Isi URL & anon key proyek Supabase Anda (anon key memang publik). Kunci Gemini TIDAK diisi di sini — ia hanya ada di Secrets Supabase.</p>
+<input id="lu" placeholder="https://xxxx.supabase.co" value="${esc(LV.url)}"><input id="lk" placeholder="anon key" value="${esc(LV.key)}"><input id="le" type="email" placeholder="email CEO" value="${esc(LV.email)}"><input id="lp" type="password" placeholder="password (tidak disimpan)">
+<div class="acts"><button data-a="lconn">Masuk & tes Gemini</button></div><p class="mu">${esc(LV.msg)}</p></div>
+${LV.ok?`<h2>Otomasi (butuh cron terpasang)</h2><div class="card"><div class="acts"><button class="g" data-a="lauto" data-v="active">Start/Resume</button><button class="s" data-a="lauto" data-v="paused">Pause</button><button class="d" data-a="lauto" data-v="stopped">Stop</button></div></div>`:""}${oldSet().replace(/^<h1>Setelan API<\/h1>/,"<h2>Status API</h2>")}`;
+V.command=()=>{if(!LV.ok)return oldCmd()+`<div class="card mu">Mode DEMO: perintah belum diproses AI. Hubungkan di Setelan untuk mode LIVE.</div>`;
+return `<h1>CEO Command Center</h1>${modeBadge()}<div class="card"><textarea id="cmd" placeholder="Atlas, riset 5 fakta misterius dan buat 1 naskah Shorts"></textarea><button data-a="lrun">${LV.busy?"Memproses…":"Kirim ke ATLAS"}</button><p class="mu">${esc(LV.msg)}</p></div><button class="s" data-a="lref">Muat ulang hasil</button>
+${LV.rows.map(t=>{const c={COMPLETED:"ok",FAILED:"bad",UNDER_REVIEW:"warn"}[t.status]||"";return `<div class="card"><div class="row"><div class="grow"><h3>${esc(t.title)}</h3><div class="mu">${esc(t.employee_id.toUpperCase())} · percobaan ${t.attempts}</div></div><span class="badge ${c}">${t.status}</span></div>${t.error?`<p class="mu" style="color:var(--err)">${esc(t.error)}</p>`:""}${t.result?`<details><summary class="mu">Lihat hasil</summary><div style="white-space:pre-wrap;font-size:14px">${esc(t.result)}</div></details>`:""}<div class="acts">${t.status==="UNDER_REVIEW"?`<button class="g" data-a="lrev" data-id="${t.id}" data-v="approve">Setujui</button><button class="s" data-a="lrev" data-id="${t.id}" data-v="revise">Revisi</button><button class="d" data-a="lrev" data-id="${t.id}" data-v="reject">Tolak</button>`:""}${t.status==="FAILED"?`<button class="s" data-a="lretry" data-id="${t.id}">Ulangi</button>`:""}</div></div>`}).join("")}`};
+document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-a^=l]");if(!b)return;const a=b.dataset.a,g=i=>document.getElementById(i);
+ try{
+ if(a==="lconn"){LV.url=g("lu").value.trim().replace(/\/$/,"");LV.key=g("lk").value.trim();LV.email=g("le").value.trim();lsave();const pw=g("lp").value;LV.msg="Menghubungkan…";draw();
+  const r=await fetch(LV.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"content-type":"application/json",apikey:LV.key},body:JSON.stringify({email:LV.email,password:pw})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error_description||d.msg||"Login gagal");LV.tok=d.access_token;ssave(d);
+  const p=await lcall("ping");LV.ok=true;demo='<span class="badge ok">LIVE</span>';LV.msg="Gemini menjawab: "+p.reply+" (model "+p.model+")";await lload();draw()}
+ else if(a==="lrun"){const t=g("cmd").value.trim();if(!t||LV.busy)return;LV.busy=true;LV.msg="ATLAS menyusun rencana…";draw();const r=await lcall("command",{text:t});LV.msg="Rencana dibuat ("+r.tasks+" tugas). Eksekusi berjalan di server; daftar diperbarui otomatis.";LV.busy=false;await lload();draw();poll()}
+ else if(a==="lref"){await lload();draw()}
+ else if(a==="lrev"){const fb=b.dataset.v==="revise"?(prompt("Catatan revisi untuk karyawan:")||""):"";await lcall("review",{task_id:b.dataset.id,decision:b.dataset.v,feedback:fb});await lload();draw();poll()}
+ else if(a==="lretry"){LV.msg="Mengulang tugas…";draw();await lcall("retry",{task_id:b.dataset.id});LV.msg="Tugas diulang di server.";await lload();draw();poll()}
+ else if(a==="lauto"){await lcall("automation",{state:b.dataset.v});LV.msg="Status otomasi di database: "+b.dataset.v+". Berjalan nyata hanya jika cron sudah dipasang.";draw()}
+ }catch(e){LV.busy=false;LV.msg="Error: "+e.message;draw()}});
+
+/* ===== FIX: sesi tetap login setelah refresh + Tugas membaca database saat LIVE ===== */
+const SK="adls";
+function ssave(d){try{localStorage.setItem(SK,JSON.stringify({a:d.access_token,r:d.refresh_token,e:Date.now()+(d.expires_in||3600)*1000}))}catch(e){}}
+async function srefresh(){let x=null;try{x=JSON.parse(localStorage.getItem(SK)||"null")}catch(e){}
+ if(!x||!LV.url||!LV.key)return false;
+ if(x.e-Date.now()>60000){LV.tok=x.a;return true}
+ const r=await fetch(LV.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"content-type":"application/json",apikey:LV.key},body:JSON.stringify({refresh_token:x.r})});
+ if(!r.ok){try{localStorage.removeItem(SK)}catch(e){}return false}
+ const d=await r.json();ssave(d);LV.tok=d.access_token;return true}
+function liveCard(t){const c={COMPLETED:"ok",FAILED:"bad",UNDER_REVIEW:"warn"}[t.status]||"";
+ return `<div class="card"><div class="row"><div class="grow"><h3>${esc(t.title)}</h3><div class="mu">${esc(String(t.employee_id).toUpperCase())} · percobaan ${t.attempts}</div></div><span class="badge ${c}">${t.status}</span></div>${t.error?`<p class="mu" style="color:var(--err)">${esc(t.error)}</p>`:""}${t.result?`<details><summary class="mu">Lihat hasil</summary><div style="white-space:pre-wrap;font-size:14px">${esc(t.result)}</div></details>`:""}<div class="acts">${t.status==="UNDER_REVIEW"?`<button class="g" data-a="lrev" data-id="${t.id}" data-v="approve">Setujui</button><button class="s" data-a="lrev" data-id="${t.id}" data-v="revise">Revisi</button><button class="d" data-a="lrev" data-id="${t.id}" data-v="reject">Tolak</button>`:""}${t.status==="FAILED"?`<button class="s" data-a="lretry" data-id="${t.id}">Ulangi</button>`:""}</div></div>`}
+const liveList=()=>LV.rows.length?LV.rows.map(liveCard).join(""):'<div class="card mu">Database belum mengembalikan tugas apa pun. Jika Anda yakin sudah mengirim perintah, tekan "Muat ulang". Jika tetap kosong, kemungkinan email di kebijakan akses database belum sama dengan email login.</div>';
+const oldTasks=V.tasks;
+V.command=()=>{if(!LV.ok)return oldCmd()+`<div class="card mu">Mode DEMO: perintah belum diproses AI. Hubungkan di Setelan untuk mode LIVE.</div>`;
+ return `<h1>CEO Command Center</h1>${modeBadge()}<div class="card"><textarea id="cmd" placeholder="Atlas, riset 5 fakta misterius dan buat 1 naskah Shorts"></textarea><button data-a="lrun">${LV.busy?"Memproses…":"Kirim ke ATLAS"}</button><p class="mu">${esc(LV.msg)}</p></div><button class="s" data-a="lref">Muat ulang hasil</button>${liveList()}`};
+V.tasks=()=>LV.ok?`<h1>Tugas</h1>${modeBadge()}<div class="card mu">Daftar ini dibaca dari database Supabase, sama dengan hasil Command. Tugas manual ke database belum tersedia; buat tugas lewat Command.<br>${esc(LV.msg)}</div><button class="s" data-a="lref">Muat ulang</button>${liveList()}`:oldTasks()+`<div class="card warn mu">Mode DEMO: tugas di halaman ini hanya tersimpan di browser ini, bukan di database.</div>`;
+(async()=>{try{if(await srefresh()){await lload();LV.ok=true;demo='<span class="badge ok">LIVE</span>';LV.msg="Sesi dipulihkan. Tes Gemini ada di Setelan.";if(LV.rows.some(t=>["PENDING","IN_PROGRESS"].includes(t.status)))poll()}}catch(e){LV.msg="Sesi: "+e.message}draw()})();
+route();
+</script>
+</body>
+</html>

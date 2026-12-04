@@ -27,6 +27,7 @@ nav a{flex:1;text-align:center;font-size:11px;color:var(--mu);text-decoration:no
 .msg{padding:8px 10px;border-radius:12px;margin:6px 0;max-width:90%}.me{background:rgba(109,123,255,.3);margin-left:auto}.sys{background:rgba(255,179,71,.12);border:1px solid rgba(255,179,71,.4);font-size:13px}
 .pipe{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.pipe div{flex:none;text-align:center;padding:8px 10px;border-radius:12px;border:1px solid var(--bd);font-size:11px}.pipe b{display:block;font-size:16px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.acts button{min-height:38px;padding:6px 10px;font-size:13px}
+.md{font-size:14px;overflow-wrap:anywhere;margin-top:6px}.md .gap{height:8px}.md .hd{font-weight:700;font-size:15px;margin:8px 0 2px}.md .li{display:flex;gap:7px}.md .li>div{flex:1;min-width:0}.md .qt{border-left:3px solid var(--ac);padding-left:8px;color:var(--mu)}.md hr{border:0;border-top:1px solid var(--bd);margin:8px 0}.md code{background:rgba(109,123,255,.18);border-radius:5px;padding:0 4px;font-size:13px}.md pre{white-space:pre-wrap;background:rgba(10,16,40,.8);border-radius:10px;padding:8px;font-size:13px;margin:6px 0}.md .tbl{overflow-x:auto;margin:6px 0}.md table{border-collapse:collapse;min-width:100%}.md td{border:1px solid var(--bd);padding:5px 7px;vertical-align:top;min-width:90px;overflow-wrap:normal}.md tr:first-child td{font-weight:700}
 </style>
 </head>
 <body>
@@ -51,6 +52,23 @@ let S={tasks:[],logs:[],chats:{},status:{},auto:"waiting"};
 try{const r=localStorage.getItem("adm");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem("adm",JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Rapikan markdown hasil AI. Teks di-escape dulu, jadi HTML dari AI tidak pernah dijalankan. */
+function mdInline(x){return x.split(/(`[^`]+`)/).map((p,i)=>i%2?`<code>${p.slice(1,-1)}</code>`:p.replace(/\*\*(?=\S)(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*\w])\*(?=[^\s*])([^*]*[^\s*])\*(?![*\w])/g,"$1<i>$2</i>")).join("").replace(/\*\*(<code>.*?<\/code>)\*\*/g,"<b>$1</b>")}
+function md(src){const L=esc(src).split(/\r?\n/);let h="",code=null,tb=[];
+ const flush=()=>{if(!tb.length)return;h+=`<div class="tbl"><table>${tb.filter(r=>!/^[\s|:-]+$/.test(r)).map(r=>`<tr>${r.trim().replace(/^\||\|$/g,"").split("|").map(c=>`<td>${mdInline(c.trim())}</td>`).join("")}</tr>`).join("")}</table></div>`;tb=[]};
+ for(const l of L){let m;
+  if(/^\s*```/.test(l)){flush();if(code===null)code=[];else{h+=`<pre>${code.join("\n")}</pre>`;code=null}continue}
+  if(code!==null){code.push(l);continue}
+  if(/^\s*\|.*\|\s*$/.test(l)){tb.push(l);continue}
+  flush();
+  if(!l.trim())h+='<div class="gap"></div>';
+  else if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l))h+="<hr>";
+  else if(m=l.match(/^\s*#{1,6}\s+(.*)$/))h+=`<div class="hd">${mdInline(m[1])}</div>`;
+  else if(m=l.match(/^(\s*)([*+-]|\d+\.)\s+(.*)$/))h+=`<div class="li" style="margin-left:${Math.min(m[1].length,12)*5}px"><span>${/\d/.test(m[2])?m[2]:"•"}</span><div>${mdInline(m[3])}</div></div>`;
+  else if(m=l.match(/^\s*&gt;\s?(.*)$/))h+=`<div class="qt">${mdInline(m[1])}</div>`;
+  else h+=`<div>${mdInline(l)}</div>`}
+ flush();if(code!==null)h+=`<pre>${code.join("\n")}</pre>`;
+ return `<div class="md">${h}</div>`}
 const log=t=>{S.logs.unshift({t,at:new Date().toLocaleString("id-ID")});S.logs=S.logs.slice(0,40);save()};
 const stOf=e=>S.status[e.id]||(S.tasks.some(t=>t.who===e.id&&t.st==="IN_PROGRESS")?"BUSY":"IDLE");
 const cnt=s=>S.tasks.filter(t=>t.st===s).length;
@@ -152,7 +170,7 @@ V.settings=()=>`<h1>Koneksi LIVE</h1>${modeBadge()}<div class="card"><p class="m
 ${LV.ok?`<h2>Otomasi (butuh cron terpasang)</h2><div class="card"><div class="acts"><button class="g" data-a="lauto" data-v="active">Start/Resume</button><button class="s" data-a="lauto" data-v="paused">Pause</button><button class="d" data-a="lauto" data-v="stopped">Stop</button></div></div>`:""}${oldSet().replace(/^<h1>Setelan API<\/h1>/,"<h2>Status API</h2>")}`;
 V.command=()=>{if(!LV.ok)return oldCmd()+`<div class="card mu">Mode DEMO: perintah belum diproses AI. Hubungkan di Setelan untuk mode LIVE.</div>`;
 return `<h1>CEO Command Center</h1>${modeBadge()}<div class="card"><textarea id="cmd" placeholder="Atlas, riset 5 fakta misterius dan buat 1 naskah Shorts"></textarea><button data-a="lrun">${LV.busy?"Memproses…":"Kirim ke ATLAS"}</button><p class="mu">${esc(LV.msg)}</p></div><button class="s" data-a="lref">Muat ulang hasil</button>
-${LV.rows.map(t=>{const c={COMPLETED:"ok",FAILED:"bad",UNDER_REVIEW:"warn"}[t.status]||"";return `<div class="card"><div class="row"><div class="grow"><h3>${esc(t.title)}</h3><div class="mu">${esc(t.employee_id.toUpperCase())} · percobaan ${t.attempts}</div></div><span class="badge ${c}">${t.status}</span></div>${t.error?`<p class="mu" style="color:var(--err)">${esc(t.error)}</p>`:""}${t.result?`<details><summary class="mu">Lihat hasil</summary><div style="white-space:pre-wrap;font-size:14px">${esc(t.result)}</div></details>`:""}<div class="acts">${t.status==="UNDER_REVIEW"?`<button class="g" data-a="lrev" data-id="${t.id}" data-v="approve">Setujui</button><button class="s" data-a="lrev" data-id="${t.id}" data-v="revise">Revisi</button><button class="d" data-a="lrev" data-id="${t.id}" data-v="reject">Tolak</button>`:""}${t.status==="FAILED"?`<button class="s" data-a="lretry" data-id="${t.id}">Ulangi</button>`:""}</div></div>`}).join("")}`};
+${LV.rows.map(t=>{const c={COMPLETED:"ok",FAILED:"bad",UNDER_REVIEW:"warn"}[t.status]||"";return `<div class="card"><div class="row"><div class="grow"><h3>${esc(t.title)}</h3><div class="mu">${esc(t.employee_id.toUpperCase())} · percobaan ${t.attempts}</div></div><span class="badge ${c}">${t.status}</span></div>${t.error?`<p class="mu" style="color:var(--err)">${esc(t.error)}</p>`:""}${t.result?`<details><summary class="mu">Lihat hasil</summary>${md(t.result)}</details>`:""}<div class="acts">${t.status==="UNDER_REVIEW"?`<button class="g" data-a="lrev" data-id="${t.id}" data-v="approve">Setujui</button><button class="s" data-a="lrev" data-id="${t.id}" data-v="revise">Revisi</button><button class="d" data-a="lrev" data-id="${t.id}" data-v="reject">Tolak</button>`:""}${t.status==="FAILED"?`<button class="s" data-a="lretry" data-id="${t.id}">Ulangi</button>`:""}</div></div>`}).join("")}`};
 document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-a^=l]");if(!b)return;const a=b.dataset.a,g=i=>document.getElementById(i);
  try{
  if(a==="lconn"){LV.url=g("lu").value.trim().replace(/\/$/,"");LV.key=g("lk").value.trim();LV.email=g("le").value.trim();lsave();const pw=g("lp").value;LV.msg="Menghubungkan…";draw();
@@ -176,7 +194,7 @@ async function srefresh(){let x=null;try{x=JSON.parse(localStorage.getItem(SK)||
  if(!r.ok){try{localStorage.removeItem(SK)}catch(e){}return false}
  const d=await r.json();ssave(d);LV.tok=d.access_token;return true}
 function liveCard(t){const c={COMPLETED:"ok",FAILED:"bad",UNDER_REVIEW:"warn"}[t.status]||"";
- return `<div class="card"><div class="row"><div class="grow"><h3>${esc(t.title)}</h3><div class="mu">${esc(String(t.employee_id).toUpperCase())} · percobaan ${t.attempts}</div></div><span class="badge ${c}">${t.status}</span></div>${t.error?`<p class="mu" style="color:var(--err)">${esc(t.error)}</p>`:""}${t.result?`<details><summary class="mu">Lihat hasil</summary><div style="white-space:pre-wrap;font-size:14px">${esc(t.result)}</div></details>`:""}<div class="acts">${t.status==="UNDER_REVIEW"?`<button class="g" data-a="lrev" data-id="${t.id}" data-v="approve">Setujui</button><button class="s" data-a="lrev" data-id="${t.id}" data-v="revise">Revisi</button><button class="d" data-a="lrev" data-id="${t.id}" data-v="reject">Tolak</button>`:""}${t.status==="FAILED"?`<button class="s" data-a="lretry" data-id="${t.id}">Ulangi</button>`:""}</div></div>`}
+ return `<div class="card"><div class="row"><div class="grow"><h3>${esc(t.title)}</h3><div class="mu">${esc(String(t.employee_id).toUpperCase())} · percobaan ${t.attempts}</div></div><span class="badge ${c}">${t.status}</span></div>${t.error?`<p class="mu" style="color:var(--err)">${esc(t.error)}</p>`:""}${t.result?`<details><summary class="mu">Lihat hasil</summary>${md(t.result)}</details>`:""}<div class="acts">${t.status==="UNDER_REVIEW"?`<button class="g" data-a="lrev" data-id="${t.id}" data-v="approve">Setujui</button><button class="s" data-a="lrev" data-id="${t.id}" data-v="revise">Revisi</button><button class="d" data-a="lrev" data-id="${t.id}" data-v="reject">Tolak</button>`:""}${t.status==="FAILED"?`<button class="s" data-a="lretry" data-id="${t.id}">Ulangi</button>`:""}</div></div>`}
 const liveList=()=>LV.rows.length?LV.rows.map(liveCard).join(""):'<div class="card mu">Database belum mengembalikan tugas apa pun. Jika Anda yakin sudah mengirim perintah, tekan "Muat ulang". Jika tetap kosong, kemungkinan email di kebijakan akses database belum sama dengan email login.</div>';
 const oldTasks=V.tasks;
 V.command=()=>{if(!LV.ok)return oldCmd()+`<div class="card mu">Mode DEMO: perintah belum diproses AI. Hubungkan di Setelan untuk mode LIVE.</div>`;

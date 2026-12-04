@@ -28,6 +28,12 @@ nav a{flex:1;text-align:center;font-size:11px;color:var(--mu);text-decoration:no
 .pipe{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.pipe div{flex:none;text-align:center;padding:8px 10px;border-radius:12px;border:1px solid var(--bd);font-size:11px}.pipe b{display:block;font-size:16px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.acts button{min-height:38px;padding:6px 10px;font-size:13px}
 .md{font-size:14px;overflow-wrap:anywhere;margin-top:6px}.md .gap{height:8px}.md .hd{font-weight:700;font-size:15px;margin:8px 0 2px}.md .li{display:flex;gap:7px}.md .li>div{flex:1;min-width:0}.md .qt{border-left:3px solid var(--ac);padding-left:8px;color:var(--mu)}.md hr{border:0;border-top:1px solid var(--bd);margin:8px 0}.md code{background:rgba(109,123,255,.18);border-radius:5px;padding:0 4px;font-size:13px}.md pre{white-space:pre-wrap;background:rgba(10,16,40,.8);border-radius:10px;padding:8px;font-size:13px;margin:6px 0}.md .tbl{overflow-x:auto;margin:6px 0}.md table{border-collapse:collapse;min-width:100%}.md td{border:1px solid var(--bd);padding:5px 7px;vertical-align:top;min-width:90px;overflow-wrap:normal}.md tr:first-child td{font-weight:700}
+.floor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px;border-radius:20px;border:1px solid var(--bd);background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 12px,transparent 12px 24px),rgba(12,18,42,.7);margin-bottom:10px}
+button.rm{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:8px;border:1px solid var(--bd);border-top:3px solid var(--c,var(--ac));border-radius:14px;background:linear-gradient(180deg,rgba(40,52,105,.75),rgba(16,23,52,.95));text-align:center;font-weight:400}
+button.rm.wide{grid-column:1/-1;flex-direction:row;gap:12px;text-align:left;padding:12px}button.rm.ceo{--c:#ffd166}.rm .big{font-size:30px}.rm small{color:var(--mu);font-size:11px;display:block}.rm .rn{min-height:30px}.rm .tk{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp{width:92px;height:100px;flex:none}.pp.mini{width:48px;height:52px}.pp.off{filter:grayscale(1);opacity:.5}.pp .scr{opacity:.3}.pp.work .scr{animation:blink .7s steps(2) infinite}.pp.work .bd{animation:bob .6s ease-in-out infinite}.pp.idle .bd,.pp.rev .bd,.pp.wait .bd{animation:bob 3.2s ease-in-out infinite}.pp .eye{animation:eye 4.5s infinite;transform-origin:36px 29px}
+@keyframes bob{50%{transform:translateY(1.6px)}}@keyframes blink{50%{opacity:1}}@keyframes eye{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}@media(prefers-reduced-motion:reduce){.pp *{animation:none!important}}
+.st{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu);white-space:nowrap}.st.work{color:var(--ok);border-color:var(--ok)}.st.rev{color:var(--warn);border-color:var(--warn)}.st.wait{color:#9db4ff;border-color:#9db4ff}.hero{display:flex;align-items:center;gap:12px;margin-top:10px;border-top:3px solid var(--c)}
 </style>
 </head>
 <body>
@@ -139,9 +145,11 @@ function draw(){
  document.getElementById("nav").innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===view?"on":""}"><b>${n[1]}</b>${n[2]}</a>`).join("");
  window.scrollTo(0,0)}
 function route(){const h=location.hash.slice(1);view=V[h]?h:"dashboard";draw()}
-addEventListener("hashchange",()=>{sel=null;room=null;route()});
+let nextSel=null;
+function goEmp(id){if(location.hash==="#employees"){view="employees";sel=id;draw()}else{nextSel=id;location.hash="employees"}}
+addEventListener("hashchange",()=>{sel=nextSel;nextSel=null;room=null;route()});
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.tagName==="SELECT")return;const a=b.dataset.a,id=+b.dataset.id,g=i=>document.getElementById(i);
- if(a==="emp"){view="employees";sel=id;location.hash="employees";sel=id;draw()}
+ if(a==="emp"){goEmp(id)}
  else if(a==="backE"){sel=null;draw()}else if(a==="room"){room=+b.dataset.i;draw()}else if(a==="back"){room=null;draw()}
  else if(a==="go"){location.hash=b.dataset.v}
  else if(a==="newtask"){prefWho=id;sel=null;location.hash="tasks";prefWho=id;draw()}
@@ -159,9 +167,9 @@ try{Object.assign(LV,JSON.parse(localStorage.getItem("adl")||"{}"),{tok:"",ok:fa
 const lsave=()=>{try{localStorage.setItem("adl",JSON.stringify({url:LV.url,key:LV.key,email:LV.email}))}catch(e){}};
 const H=()=>({"content-type":"application/json",apikey:LV.key,authorization:"Bearer "+LV.tok});
 async function lcall(action,b={}){await srefresh();const r=await fetch(LV.url+"/functions/v1/clever-worker",{method:"POST",headers:H(),body:JSON.stringify({action,...b})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"HTTP "+r.status);return d}
-async function lload(){await srefresh();const r=await fetch(LV.url+"/rest/v1/tasks?select=*&order=created_at.desc&limit=30",{headers:H()});if(!r.ok)throw new Error("Gagal membaca tugas dari database (HTTP "+r.status+")");LV.rows=await r.json()}
+async function lload(){await srefresh();const r=await fetch(LV.url+"/rest/v1/tasks?select=*&order=created_at.desc&limit=100",{headers:H()});if(!r.ok)throw new Error("Gagal membaca tugas dari database (HTTP "+r.status+")");LV.rows=await r.json();await lstats()}
 let pollT=null;
-function poll(){clearInterval(pollT);pollT=setInterval(async()=>{try{const b=JSON.stringify(LV.rows.map(t=>t.id+t.status));await lload();if(JSON.stringify(LV.rows.map(t=>t.id+t.status))!==b&&view==="command")draw();if(!LV.rows.some(t=>["PENDING","IN_PROGRESS"].includes(t.status)))clearInterval(pollT)}catch(e){}},4000)}
+function poll(){clearInterval(pollT);let idle=0,n=0;pollT=setInterval(async()=>{try{const sig=()=>JSON.stringify(LV.rows.map(t=>t.id+t.status));const old=sig();await lload();const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"");if(sig()!==old&&view!=="settings"&&!typing)draw();idle=LV.rows.some(t=>["PENDING","IN_PROGRESS"].includes(t.status))?0:idle+1;if(idle>=5||++n>150)clearInterval(pollT)}catch(e){}},4000)}
 const modeBadge=()=>LV.ok?'<span class="badge ok">LIVE · terhubung ke Supabase</span>':'<span class="badge warn">DEMO · belum LIVE</span>';
 const oldSet=V.settings,oldCmd=V.command;
 V.settings=()=>`<h1>Koneksi LIVE</h1>${modeBadge()}<div class="card"><p class="mu">Isi URL & anon key proyek Supabase Anda (anon key memang publik). Kunci Gemini TIDAK diisi di sini — ia hanya ada di Secrets Supabase.</p>
@@ -176,31 +184,99 @@ document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-a^
  if(a==="lconn"){LV.url=g("lu").value.trim().replace(/\/$/,"");LV.key=g("lk").value.trim();LV.email=g("le").value.trim();lsave();const pw=g("lp").value;LV.msg="Menghubungkan…";draw();
   const r=await fetch(LV.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"content-type":"application/json",apikey:LV.key},body:JSON.stringify({email:LV.email,password:pw})});
   const d=await r.json();if(!r.ok)throw new Error(d.error_description||d.msg||"Login gagal");LV.tok=d.access_token;ssave(d);
-  const p=await lcall("ping");LV.ok=true;demo='<span class="badge ok">LIVE</span>';LV.msg="Gemini menjawab: "+p.reply+" (model "+p.model+")";await lload();draw()}
- else if(a==="lrun"){const t=g("cmd").value.trim();if(!t||LV.busy)return;LV.busy=true;LV.msg="ATLAS menyusun rencana…";draw();const r=await lcall("command",{text:t});LV.msg="Rencana dibuat ("+r.tasks+" tugas). Eksekusi berjalan di server; daftar diperbarui otomatis.";LV.busy=false;await lload();draw();poll()}
+  LV.ok=true;demo='<span class="badge ok">LIVE</span>';await lload();try{const p=await lcall("ping");LV.msg="Gemini menjawab: "+p.reply+" (model "+p.model+")"}catch(e){LV.msg="Login berhasil, tetapi tes Gemini gagal: "+e.message}draw()}
+ else if(a==="lrun"){const t=g("cmd").value.trim();if(!t||LV.busy)return;LV.busy=true;LV.draft=t;LV.msg="ATLAS menyusun rencana…";draw();const r=await lcall("command",{text:t});LV.draft="";LV.msg="Rencana dibuat ("+r.tasks+" tugas). Eksekusi berjalan di server; daftar diperbarui otomatis.";LV.busy=false;await lload();draw();poll()}
  else if(a==="lref"){await lload();draw()}
- else if(a==="lrev"){const fb=b.dataset.v==="revise"?(prompt("Catatan revisi untuk karyawan:")||""):"";await lcall("review",{task_id:b.dataset.id,decision:b.dataset.v,feedback:fb});await lload();draw();poll()}
+ else if(a==="lrev"){const fb=b.dataset.v==="revise"?prompt("Catatan revisi untuk karyawan:"):"";if(fb===null)return;if(b.dataset.v==="reject"&&!confirm("Tolak hasil tugas ini?"))return;await lcall("review",{task_id:b.dataset.id,decision:b.dataset.v,feedback:fb});await lload();draw();poll()}
  else if(a==="lretry"){LV.msg="Mengulang tugas…";draw();await lcall("retry",{task_id:b.dataset.id});LV.msg="Tugas diulang di server.";await lload();draw();poll()}
- else if(a==="lauto"){await lcall("automation",{state:b.dataset.v});LV.msg="Status otomasi di database: "+b.dataset.v+". Berjalan nyata hanya jika cron sudah dipasang.";draw()}
+ else if(a==="lauto"){if(b.dataset.v==="stopped"&&!confirm("Stop otomasi? Semua tugas PENDING akan ditandai gagal."))return;await lcall("automation",{state:b.dataset.v});LV.auto=b.dataset.v;LV.msg="Status otomasi di database: "+b.dataset.v+". Berjalan nyata hanya jika cron sudah dipasang.";draw()}
  }catch(e){LV.busy=false;LV.msg="Error: "+e.message;draw()}});
 
 /* ===== FIX: sesi tetap login setelah refresh + Tugas membaca database saat LIVE ===== */
 const SK="adls";
 function ssave(d){try{localStorage.setItem(SK,JSON.stringify({a:d.access_token,r:d.refresh_token,e:Date.now()+(d.expires_in||3600)*1000}))}catch(e){}}
-async function srefresh(){let x=null;try{x=JSON.parse(localStorage.getItem(SK)||"null")}catch(e){}
+let sref=null;
+function srefresh(){return sref||(sref=srefresh0().finally(()=>{sref=null}))}
+async function srefresh0(){let x=null;try{x=JSON.parse(localStorage.getItem(SK)||"null")}catch(e){}
  if(!x||!LV.url||!LV.key)return false;
  if(x.e-Date.now()>60000){LV.tok=x.a;return true}
  const r=await fetch(LV.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"content-type":"application/json",apikey:LV.key},body:JSON.stringify({refresh_token:x.r})});
- if(!r.ok){try{localStorage.removeItem(SK)}catch(e){}return false}
+ if(!r.ok){if(r.status===400||r.status===401){try{localStorage.removeItem(SK)}catch(e){}LV.ok=false;LV.msg="Sesi berakhir. Masuk lagi di Setelan."}return false}
  const d=await r.json();ssave(d);LV.tok=d.access_token;return true}
 function liveCard(t){const c={COMPLETED:"ok",FAILED:"bad",UNDER_REVIEW:"warn"}[t.status]||"";
- return `<div class="card"><div class="row"><div class="grow"><h3>${esc(t.title)}</h3><div class="mu">${esc(String(t.employee_id).toUpperCase())} · percobaan ${t.attempts}</div></div><span class="badge ${c}">${t.status}</span></div>${t.error?`<p class="mu" style="color:var(--err)">${esc(t.error)}</p>`:""}${t.result?`<details><summary class="mu">Lihat hasil</summary>${md(t.result)}</details>`:""}<div class="acts">${t.status==="UNDER_REVIEW"?`<button class="g" data-a="lrev" data-id="${t.id}" data-v="approve">Setujui</button><button class="s" data-a="lrev" data-id="${t.id}" data-v="revise">Revisi</button><button class="d" data-a="lrev" data-id="${t.id}" data-v="reject">Tolak</button>`:""}${t.status==="FAILED"?`<button class="s" data-a="lretry" data-id="${t.id}">Ulangi</button>`:""}</div></div>`}
+ return `<div class="card"><div class="row"><div class="grow"><h3>${esc(t.title)}</h3><div class="mu">${esc(String(t.employee_id).toUpperCase())} · percobaan ${t.attempts}</div></div><span class="badge ${c}">${t.status}</span></div>${t.error?`<p class="mu" style="color:var(--err)">${esc(t.error)}</p>`:""}${t.result?`<details data-k="${t.id}"><summary class="mu">Lihat hasil</summary>${md(t.result)}</details>`:""}<div class="acts">${t.status==="UNDER_REVIEW"?`<button class="g" data-a="lrev" data-id="${t.id}" data-v="approve">Setujui</button><button class="s" data-a="lrev" data-id="${t.id}" data-v="revise">Revisi</button><button class="d" data-a="lrev" data-id="${t.id}" data-v="reject">Tolak</button>`:""}${t.status==="FAILED"?`<button class="s" data-a="lretry" data-id="${t.id}">Ulangi</button>`:""}</div></div>`}
 const liveList=()=>LV.rows.length?LV.rows.map(liveCard).join(""):'<div class="card mu">Database belum mengembalikan tugas apa pun. Jika Anda yakin sudah mengirim perintah, tekan "Muat ulang". Jika tetap kosong, kemungkinan email di kebijakan akses database belum sama dengan email login.</div>';
 const oldTasks=V.tasks;
 V.command=()=>{if(!LV.ok)return oldCmd()+`<div class="card mu">Mode DEMO: perintah belum diproses AI. Hubungkan di Setelan untuk mode LIVE.</div>`;
  return `<h1>CEO Command Center</h1>${modeBadge()}<div class="card"><textarea id="cmd" placeholder="Atlas, riset 5 fakta misterius dan buat 1 naskah Shorts"></textarea><button data-a="lrun">${LV.busy?"Memproses…":"Kirim ke ATLAS"}</button><p class="mu">${esc(LV.msg)}</p></div><button class="s" data-a="lref">Muat ulang hasil</button>${liveList()}`};
 V.tasks=()=>LV.ok?`<h1>Tugas</h1>${modeBadge()}<div class="card mu">Daftar ini dibaca dari database Supabase, sama dengan hasil Command. Tugas manual ke database belum tersedia; buat tugas lewat Command.<br>${esc(LV.msg)}</div><button class="s" data-a="lref">Muat ulang</button>${liveList()}`:oldTasks()+`<div class="card warn mu">Mode DEMO: tugas di halaman ini hanya tersimpan di browser ini, bukan di database.</div>`;
-(async()=>{try{if(await srefresh()){await lload();LV.ok=true;demo='<span class="badge ok">LIVE</span>';LV.msg="Sesi dipulihkan. Tes Gemini ada di Setelan.";if(LV.rows.some(t=>["PENDING","IN_PROGRESS"].includes(t.status)))poll()}}catch(e){LV.msg="Sesi: "+e.message}draw()})();
+/* ===== Dashboard LIVE: angka dibaca dari database ===== */
+async function lstats(){
+ const get=async q=>{try{const r=await fetch(LV.url+"/rest/v1/"+q,{headers:H()});return r.ok?await r.json():null}catch(e){return null}};
+ LV.all=await get("tasks?select=employee_id,title,status,created_at&order=created_at.desc&limit=1000");
+ const s=await get("settings?select=value&key=eq.automation");LV.auto=s&&s[0]&&s[0].value?s[0].value.state:null;LV.at=new Date().toLocaleTimeString("id-ID")}
+const demoDash=V.dashboard;
+V.dashboard=()=>{if(!LV.ok)return demoDash();
+ const head=`<div class="top"><div class="logo">AD</div><div class="grow"><h1>AFTER DARK MEDIA</h1><div class="mu">Virtual AI Corporate HQ · CEO: Anda</div></div></div>${modeBadge()}`;
+ if(!LV.all)return head+'<div class="card warn" style="margin-top:10px">Data dashboard belum terbaca dari database.</div><button class="s" data-a="ldash">Muat ulang</button>';
+ const A=LV.all,n=(l,s)=>l.filter(t=>t.status===s).length,today=A.filter(t=>new Date(t.created_at).toDateString()===new Date().toDateString());
+ const busy=new Set(A.filter(t=>t.status==="IN_PROGRESS").map(t=>t.employee_id)).size,st=(v,l)=>`<div class="card stat"><b>${v}</b><span>${l}</span></div>`;
+ const au={active:["ok","ACTIVE"],paused:["warn","PAUSED"],stopped:["bad","STOPPED"]}[LV.auto]||["","TIDAK TERBACA"];
+ return head+`<h2>Ringkasan (database)</h2><div class="grid">${st(EMP.length,"Karyawan AI")}${st(busy,"Sedang bekerja")}${st(A.length,"Total tugas")}${st(n(A,"UNDER_REVIEW"),"Menunggu review")}${st(n(A,"COMPLETED"),"Disetujui")}${st(n(A,"PENDING"),"Pending")}${st(n(A,"IN_PROGRESS"),"Dikerjakan")}${st(n(A,"FAILED"),"Gagal / ditolak")}</div>
+ <h2>Hari ini</h2><div class="card mu">Tugas dibuat: ${today.length} · Menunggu review: ${n(today,"UNDER_REVIEW")} · Disetujui: ${n(today,"COMPLETED")} · Gagal: ${n(today,"FAILED")}</div>
+ <h2>Otomasi</h2><div class="card"><span class="badge ${au[0]}">${au[1]}</span> <span class="mu">Status setelan di database. Bukan bukti bahwa cron sudah berjalan.</span></div>
+ <h2>Tugas per karyawan</h2><div class="card">${EMP.map(e=>{const m=A.filter(t=>String(t.employee_id).toUpperCase()===e.name);return `<div class="row"><span>${e.ico}</span><div class="grow">${e.name}</div><span class="mu">${m.length} tugas · ${n(m,"UNDER_REVIEW")} review · ${n(m,"COMPLETED")} disetujui</span></div>`}).join("")}</div>
+ <h2>Tugas terbaru</h2>${A.slice(0,6).map(t=>`<div class="card mu">${esc(String(t.employee_id).toUpperCase())} · ${esc(t.title)}<br><small>${new Date(t.created_at).toLocaleString("id-ID")} · ${esc(t.status)}</small></div>`).join("")||'<div class="card mu">Belum ada tugas.</div>'}
+ <p class="mu">Diperbarui ${LV.at||"-"}</p><button class="s" data-a="ldash">Muat ulang</button>`};
+/* ===== KANTOR VIRTUAL + halaman LIVE lain ===== */
+const LOOK=[["#f1c7a3","#2b2140",0],["#d9a47c","#14202e",1],["#f4cfb0","#5b2a86",2],["#c98f6b","#7a1f4d",3],["#e8b48f","#123c2e",4],["#b77f5c","#1c1c24",5],["#f6d3b8","#a8431f",2],["#dcae88","#3b3f6b",1]];
+function person(i,mode){const e=EMP[i],[skin,hair,k]=LOOK[i];
+ const h=[`<path d="M19 25q1-17 17-16t17 16q-8-9-17-9t-17 9z"/>`,`<path d="M19 27q-3-20 19-19 17 2 15 20l-5-11q-14 5-25-1z"/>`,`<path d="M18 44q-6-37 18-36t18 36l-7-3V22q-12 2-18-5-2 8-4 9v15z"/>`,`<circle cx="36" cy="7" r="7"/><path d="M19 28q0-19 17-18t17 18q-9-12-34 0z"/>`,`<path d="M19 26q-4-9 5-12 2-8 12-6 11-3 13 7 8 3 4 12-8-10-34-1z"/>`,`<path d="M20 22q3-13 16-13t16 13q-16-5-32 0z"/>`][k];
+ const extra=i===0?`<path d="M36 47l-4 5 4 15 4-15z" fill="#ffd166"/>`:i===1?`<g fill="none" stroke="#dfe6ff" stroke-width="1.6"><circle cx="29" cy="28" r="5"/><circle cx="43" cy="28" r="5"/><path d="M34 28h4"/></g>`:i===4?`<g fill="none" stroke="#e8ecff" stroke-width="3"><path d="M19 29a17 19 0 0134 0"/></g><rect x="16" y="26" width="6" height="11" rx="3" fill="#e8ecff"/><rect x="50" y="26" width="6" height="11" rx="3" fill="#e8ecff"/>`:"";
+ return `<svg class="pp ${mode}" viewBox="0 0 72 78" role="img" aria-label="${e.name}"><g class="bd"><path d="M12 76q1-31 24-31t24 31z" fill="${e.c}"/><rect x="31" y="38" width="10" height="11" rx="4" fill="${skin}"/><circle cx="36" cy="27" r="17" fill="${skin}"/><g fill="${hair}">${h}</g><g class="eye" fill="#1a1530"><circle cx="29.5" cy="29" r="1.9"/><circle cx="42.5" cy="29" r="1.9"/></g><path d="M31 36q5 4 10 0" fill="none" stroke="#1a1530" stroke-width="1.6" stroke-linecap="round"/>${extra}</g><rect x="3" y="64" width="66" height="7" rx="3" fill="#3a4478"/><rect x="8" y="71" width="4" height="7" fill="#2a3158"/><rect x="60" y="71" width="4" height="7" fill="#2a3158"/><g class="lap"><rect x="40" y="51" width="23" height="13" rx="2" fill="#0d1330" stroke="${e.c}"/><rect class="scr" x="43" y="54" width="17" height="7" rx="1" fill="${e.c}"/></g></svg>`}
+const empId=e=>e.name.toLowerCase();
+function info(i){const e=EMP[i];
+ if(!LV.ok){const b=stOf(e);return{m:b==="BUSY"?"work":b==="OFFLINE"?"off":"idle",l:b,t:(S.tasks.find(t=>t.who===i)||{}).title||"",all:S.tasks.filter(t=>t.who===i)}}
+ if(!LV.all)return{m:"off",l:"Belum terbaca",t:"",all:[]};
+ const A=LV.all.filter(t=>t.employee_id===empId(e)),f=s=>A.filter(t=>t.status===s);
+ const w=f("IN_PROGRESS"),q=f("PENDING"),r=f("UNDER_REVIEW");
+ if(w.length)return{m:"work",l:"Bekerja",t:w[0].title,all:A};
+ if(q.length)return{m:"wait",l:"Antre "+q.length,t:q[0].title,all:A};
+ if(r.length)return{m:"rev",l:"Review "+r.length,t:r[0].title,all:A};
+ return{m:"idle",l:"Santai",t:A[0]?A[0].title:"",all:A}}
+const ORDER=[0,1,2,3,4,5,6,9,7,8];
+function desk(ri){const r=ROOMS[ri],i=r[3],e=i===null?null:EMP[i];
+ if(!e){const ceo=ri===0,n=LV.ok?(LV.all||[]).filter(t=>t.status==="UNDER_REVIEW").length:cnt("UNDER_REVIEW");
+  return `<button class="rm wide ${ceo?"ceo":""}" data-a="room" data-i="${ri}"><span class="big">${r[1]}</span><span class="grow"><b>${r[0]}</b><small>${ceo?n+" hasil menunggu keputusan Anda":"Status otomasi: "+(LV.ok?(LV.auto||"tidak terbaca"):"mode DEMO")}</small></span></button>`}
+ const x=info(i);
+ return `<button class="rm" data-a="room" data-i="${ri}" style="--c:${e.c}"><small class="rn">${r[1]} ${r[0]}</small>${person(i,x.m)}<b>${e.name}</b><span class="st ${x.m}">${x.l}</span><small class="tk">${esc(x.t||e.role)}</small></button>`}
+const askBtn=e=>`<button data-a="lask" data-n="${e.name}">Beri perintah</button>`;
+function myTasks(i){const L=LV.rows.filter(t=>t.employee_id===empId(EMP[i]));return L.length?L.map(liveCard).join(""):'<div class="card mu">Belum ada tugas di daftar terbaru.</div>'}
+function profile(i){const e=EMP[i],x=info(i);
+ return `<div class="card hero" style="--c:${e.c}">${person(i,x.m)}<div class="grow"><h1>${e.name}</h1><div class="mu">${e.role} · ${e.room}</div><span class="st ${x.m}">${x.l}</span></div></div><div class="card"><div class="mu">Kepribadian: ${e.pers}</div><div class="tags">${e.skills.map(s=>`<span class="tag">${s}</span>`).join("")}</div><div class="acts">${askBtn(e)}</div></div><h2>Tugas ${e.name}</h2><p class="mu">${esc(LV.msg)}</p>${myTasks(i)}`}
+V.office=()=>{if(room!==null){const r=ROOMS[room],i=r[3];
+  if(i!==null){if(LV.ok)return `<button class="s" data-a="back">← Kantor</button>${profile(i)}`}
+  else if(LV.ok&&room===0){const L=LV.rows.filter(t=>t.status==="UNDER_REVIEW");return `<button class="s" data-a="back">← Kantor</button><h1 style="margin-top:10px">👑 CEO Office</h1><p class="mu">${esc(LV.msg)}</p><div class="acts"><button data-a="go" data-v="command">Beri perintah baru</button></div><h2>Menunggu keputusan Anda (${L.length})</h2>${L.map(liveCard).join("")||'<div class="card mu">Tidak ada yang menunggu.</div>'}`}
+  return office()}
+ return `<h1>Kantor Virtual</h1>${modeBadge()}<p class="mu">Ketuk ruangan untuk masuk.</p><div class="floor">${desk(0)}${ORDER.slice(1).filter(n=>ROOMS[n][3]!==null).map(desk).join("")}${desk(9)}</div>${LV.ok?'<button class="s" data-a="ldash">Muat ulang</button>':""}`};
+const demoEmp=V.employees,demoAuto=V.automation,liveSet=V.settings;
+V.employees=()=>{if(!LV.ok)return demoEmp();
+ if(sel!==null)return `<button class="s" data-a="backE">← Tim</button>${profile(sel)}`;
+ return `<h1>Tim AI (8)</h1>${modeBadge()}<p class="mu">Ketuk karyawan untuk profil & tugasnya.</p>${EMP.map((e,i)=>{const x=info(i);return `<div class="card row" data-a="emp" data-id="${i}" style="cursor:pointer">${person(i,x.m).replace('class="pp','class="pp mini')}<div class="grow"><h3>${e.name}</h3><div class="mu">${e.role} · ${x.all.length} tugas</div></div><span class="st ${x.m}">${x.l}</span></div>`}).join("")}`};
+V.automation=()=>{if(!LV.ok)return demoAuto();
+ return `<h1>Automation Center</h1>${modeBadge()}<div class="card"><p>Status di database: <b>${esc(String(LV.auto||"tidak terbaca").toUpperCase())}</b></p><div class="acts"><button class="g" data-a="lauto" data-v="active">Start/Resume</button><button class="s" data-a="lauto" data-v="paused">Pause</button><button class="d" data-a="lauto" data-v="stopped">Stop</button></div><p class="mu">${esc(LV.msg)}</p><p class="mu">Jadwal cron diatur di Supabase; halaman ini tidak bisa memastikan cron sudah berjalan.</p></div>`};
+V.settings=()=>{const h=liveSet();return LV.ok?h.replace(/(Gemini API<\/h3>[\s\S]*?<span class="badge )warn">Belum terhubung/,'$1ok">Lewat server'):h};
+document.addEventListener("click",ev=>{const b=ev.target.closest('[data-a="lask"]');if(!b)return;LV.draft=b.dataset.n+", ";location.hash="command"});
+document.addEventListener("input",ev=>{if(ev.target.id==="cmd")LV.draft=ev.target.value});
+/* Gambar ulang tanpa menutup hasil yang sedang dibaca */
+const baseDraw=draw;let lastKey="";
+draw=function(){const key=[view,sel,room].join(),same=key===lastKey,y=scrollY,open=[...document.querySelectorAll("details[open]")].map(d=>d.dataset.k);
+ baseDraw();lastKey=key;const c=document.getElementById("cmd");if(c&&LV.draft)c.value=LV.draft;
+ if(same){document.querySelectorAll("details").forEach(d=>{if(open.includes(d.dataset.k))d.open=true});scrollTo(0,y)}};
+const dashRefresh=async()=>{if(!LV.ok)return;try{await lload()}catch(e){LV.msg="Error: "+e.message}draw()};
+addEventListener("hashchange",()=>{if(view!=="settings")dashRefresh()});
+document.addEventListener("click",ev=>{if(ev.target.closest('[data-a="ldash"]'))dashRefresh()});
+(async()=>{try{if(await srefresh()){await lload();LV.ok=true;demo='<span class="badge ok">LIVE</span>';LV.msg="Sesi dipulihkan.";if(LV.rows.some(t=>["PENDING","IN_PROGRESS"].includes(t.status)))poll()}}catch(e){LV.msg="Sesi: "+e.message}draw()})();
 route();
 </script>
 </body>
